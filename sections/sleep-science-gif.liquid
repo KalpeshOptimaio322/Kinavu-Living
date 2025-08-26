@@ -1,0 +1,135 @@
+<section id="thread-gif-{{ section.id }}" class="thread-gif-section" style="background: {{ section.settings.background_gradient }};">
+  <div class="thread-layout-{{ section.id }}">
+    
+    <!-- Left rail -->
+    <div class="left-rail-{{ section.id }}">
+      <header class="left-head-{{ section.id }}">
+        {% if section.settings.left_kicker != blank %}
+          <p class="left-kicker-{{ section.id }}" data-aos="fade-up">{{ section.settings.left_kicker }}</p>
+        {% endif %}
+
+        <h2 class="left-title-{{ section.id }}" data-aos="fade-up" data-aos-delay="150">
+          <span class="t-regular">{{ section.settings.left_title_regular }}</span>
+          <span class="t-highlight">{{ section.settings.left_title_highlight }}</span>
+        </h2>
+
+        {% if section.settings.left_desc != blank %}
+          <p class="left-desc-{{ section.id }}" data-aos="fade-up" data-aos-delay="300">{{ section.settings.left_desc }}</p>
+        {% endif %}
+      </header>
+    </div>
+
+    <!-- Right rail: GIF or Video -->
+    <div class="right-rail-{{ section.id }}">
+      {% if section.settings.gif != blank %}
+        <img src="{{ section.settings.gif | image_url }}" alt="Thread GIF" style="width:100%; height:auto; display:block;" data-aos="fade-left" data-aos-delay="200">
+      {% elsif section.settings.video != blank %}
+        {{ section.settings.video | video_tag: autoplay: true, loop: true, muted: true, playsinline: true, preload: "auto", class: "thread-video", style: "width:100%; height:auto; display:block;" }}
+      {% else %}
+        <p style="color:white; text-align:center;">No media uploaded</p>
+      {% endif %}
+    </div>
+  </div>
+
+  {% if section.settings.lead_text != blank %}
+    <div class="thread-extra-text" data-aos="fade-up" data-aos-delay="400">
+      {{ section.settings.lead_text }}
+    </div>
+  {% endif %}
+
+  <style>
+    :root{
+      --thread-text-{{ section.id }}: {{ section.settings.text_color }};
+    }
+
+    #thread-gif-{{ section.id }}{
+      color: var(--thread-text-{{ section.id }});
+      font-family: system-ui,-apple-system,Segoe UI,Roboto,Inter,Arial,sans-serif;
+      padding: {{ section.settings.padding_top }}px {{ section.settings.padding_side }}px;
+    }
+
+    .thread-layout-{{ section.id }}{
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 24px;
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+    @media (min-width: 992px){
+      .left-rail-{{ section.id }}{
+        display: flex;
+        align-items: center;
+        padding-left: 30px;
+      }
+      .thread-layout-{{ section.id }}{
+        grid-template-columns: minmax(360px, 0.9fr) minmax(640px, 1.4fr);
+        gap: 40px;
+      }
+    }
+
+    .left-head-{{ section.id }}{ max-width: 580px; }
+    .left-kicker-{{ section.id }}{
+      margin: 0 0 8px; font-weight: 600; letter-spacing:.06em;
+      text-transform: uppercase; opacity:.9; font-size: clamp(12px,1.2vw,13px);
+    }
+    .left-title-{{ section.id }}{
+      margin: 0 0 18px; line-height: 1.02; letter-spacing: .01em;
+      font-weight: 700; font-size: clamp(36px,5.5vw,64px);
+    }
+    .left-title-{{ section.id }} .t-regular{ display:block; font-weight: 600; opacity:.95; }
+    .left-title-{{ section.id }} .t-highlight{
+      display:block; font-weight: 800; opacity:.98;
+      text-shadow: 0 1px 0 rgba(255,255,255,.08);
+    }
+    .left-desc-{{ section.id }}{
+      font-size: clamp(16px,1.6vw,20px);
+      line-height:1.55; opacity:.95;
+    }
+    .thread-extra-text{
+      text-align: center;
+      font-size: clamp(16px,1.6vw,20px);
+      line-height: 1.5;
+      margin-top: 30px;
+    }
+  </style>
+
+  <link href="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.css" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', function(){
+      if (typeof AOS !== 'undefined') {
+        AOS.init({
+          once: true,
+          duration: 800
+        });
+      }
+    });
+  </script>
+</section>
+
+{% schema %}
+{
+  "name": "Thread GIF/Video Section",
+  "settings": [
+    { "type": "header", "content": "Left Side — Heading Layout" },
+    { "type": "text", "id": "left_kicker", "label": "Kicker (optional)", "default": "Sleep Basics" },
+    { "type": "text", "id": "left_title_regular", "label": "Title – first line", "default": "What Is" },
+    { "type": "text", "id": "left_title_highlight", "label": "Title – highlighted line", "default": "Good Sleep?" },
+    { "type": "textarea", "id": "left_desc", "label": "Short description", "default": "We need at least 7 hours of sleep every night for good health." },
+    { "type": "textarea", "id": "lead_text", "label": "Extra bottom paragraph", "default": "Extra paragraph text here" },
+
+    { "type": "header", "content": "Right Side — Media" },
+    { "type": "image_picker", "id": "gif", "label": "Upload GIF" },
+    { "type": "video", "id": "video", "label": "Upload Video (MOV/MP4/WebM)" },
+
+    { "type": "header", "content": "Colors & Spacing" },
+    { "type": "color_background", "id": "background_gradient", "label": "Background gradient", "default": "linear-gradient(180deg, #e6b2a8, #d8a28f)" },
+    { "type": "color", "id": "text_color", "label": "Text color", "default": "#ffffff" },
+    { "type": "range", "id": "padding_top", "label": "Top/Bottom Padding", "min": 0, "max": 200, "step": 5, "unit": "px", "default": 50 },
+    { "type": "range", "id": "padding_side", "label": "Left/Right Padding", "min": 0, "max": 200, "step": 5, "unit": "px", "default": 20 }
+  ],
+  "presets": [
+    { "name": "Thread GIF/Video Section" }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,229 @@
+<section class="reel-video-scroll">
+  <div class="page-width">
+    {% if section.settings.title != blank %}
+      <h2 class="reel-heading {{ section.settings.heading_size }}">{{ section.settings.title }}</h2>
+    {% endif %}
+
+    <div class="reel-scroll-track">
+      {% for block in section.blocks %}
+        {% assign product = block.settings.product %}
+        <div class="reel-card">
+          <div class="video-wrapper">
+            {{ block.settings.video | video_tag: autoplay: false, loop: true, muted: true, playsinline: true }}
+
+            {% if product %}
+              <div class="overlay-product-card">
+                <a href="{{ product.url }}" class="product-info" style="text-decoration: none; color: inherit;">
+                  <img src="{{ product.featured_image | image_url: width: 100 }}" alt="{{ product.title }}">
+                  <div>
+                    <p class="vendor">{{ product.vendor }}</p>
+                    <h3 class="title">{{ product.title }}</h3>
+                    <p class="price">{{ product.price | money_with_currency }}</p>
+                  </div>
+                </a>
+
+                {% if product.available %}
+                  <form method="post" action="/cart/add">
+                    <input type="hidden" name="id" value="{{ product.variants.first.id }}">
+                    <button type="submit" class="add-to-cart">Add to Cart</button>
+                  </form>
+                {% else %}
+                  <button class="add-to-cart sold-out" disabled>Sold Out</button>
+                {% endif %}
+              </div>
+            {% endif %}
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<style>
+.reel-video-scroll {
+  /* padding: 2rem 1rem; */
+}
+
+  .reel-video-scroll {
+  padding: 40px 0;
+  position: relative;
+}
+
+
+.reel-heading {
+  text-align: center;
+  margin-bottom: 2rem;
+}
+
+.reel-scroll-track {
+  display: flex;
+  gap: 16px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  -webkit-overflow-scrolling: touch;
+  padding-bottom: 1rem;
+}
+
+.reel-card {
+  flex: 0 0 auto;
+  width: 250px;
+  scroll-snap-align: start;
+  border-radius: 16px;
+  overflow: hidden;
+  position: relative;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.reel-card:hover {
+  transform: scale(1.03);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+}
+
+@media screen and (min-width: 768px) {
+
+   .reel-heading {
+  margin-bottom: 2.2rem;
+}
+  .reel-video-scroll {
+  padding: 4rem 0 2rem ;
+}
+  .reel-card {
+    width: 300px;
+  }
+}
+
+.video-wrapper {
+  position: relative;
+  border-radius: 16px;
+  overflow: hidden;
+}
+
+.video-wrapper video {
+  width: 100%;
+  aspect-ratio: 9 / 16;
+  object-fit: cover;
+  display: block;
+}
+
+.overlay-product-card {
+  position: absolute;
+  bottom: 10px;
+  left: 10px;
+  right: 10px;
+  background: white;
+  padding: 12px;
+  border-radius: 12px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
+  z-index: 1;
+}
+
+.product-info {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.product-info img {
+  width: 50px;
+  height: 50px;
+  object-fit: cover;
+  border-radius: 8px;
+}
+
+.vendor {
+  font-size: 12px;
+  color: #777;
+  margin: 0;
+}
+
+.title {
+  font-size: 14px;
+  font-weight: 600;
+  margin: 2px 0;
+}
+
+.price {
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.add-to-cart {
+  width: 100%;
+  background: black;
+  color: white;
+  border: none;
+  padding: 8px 10px;
+  font-size: 14px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.add-to-cart.sold-out {
+  background: #999;
+  cursor: not-allowed;
+}
+</style>
+
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    document.querySelectorAll('.reel-card').forEach(card => {
+      const video = card.querySelector('video');
+      if (!video) return;
+      card.addEventListener('mouseenter', () => video.play());
+      card.addEventListener('mouseleave', () => {
+        video.pause();
+        video.currentTime = 0;
+      });
+    });
+  });
+</script>
+
+{% schema %}
+{
+  "name": "Reel Overlay",
+  "settings": [
+    {
+      "type": "inline_richtext",
+      "id": "title",
+      "label": "Section Title",
+      "default": "Shop the Reels"
+    },
+    {
+      "type": "select",
+      "id": "heading_size",
+      "label": "Heading Size",
+      "options": [
+        { "value": "h1", "label": "H1" },
+        { "value": "h2", "label": "H2" },
+        { "value": "h3", "label": "H3" }
+      ],
+      "default": "h2"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "reel",
+      "name": "Video + Product",
+      "settings": [
+        {
+          "type": "video",
+          "id": "video",
+          "label": "Reel Video"
+        },
+        {
+          "type": "product",
+          "id": "product",
+          "label": "Product"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Reel Overlay",
+      "category": "Custom"
+    }
+  ]
+}
+{% endschema %}

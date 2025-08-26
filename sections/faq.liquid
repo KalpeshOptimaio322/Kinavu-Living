@@ -1,0 +1,183 @@
+{%- assign first_question = section.blocks | where: 'type', 'question' | first -%}
+{%- assign hide_section = false -%}
+{%- if first_question != blank -%}
+  {%- if first_question.settings.title == blank or first_question.settings.text == blank -%}
+    {%- assign hide_section = true -%}
+  {%- endif -%}
+{%- endif -%}
+
+{%- if hide_section == false and section.blocks.size > 0 -%}
+
+<style>
+   #shopify-section-{{ section.id }} .highlighted-text {
+    {% if section.settings.highlighted_text_font != blank %}
+      font-family: '{{ section.settings.highlighted_text_font }}', cursive;
+    {% endif %}
+  }
+  #shopify-section-{{ section.id }} {
+    --section-padding-top: {{ section.settings.padding_top }}px;
+    --section-padding-bottom: {{ section.settings.padding_bottom }}px;
+    {%- render 'section-variables', section: section -%}
+  }
+</style>
+
+<div class="section section--padding{% if section.settings.divider %} section--divider{% endif %}{% if section.settings.rounded %} section--rounded relative{% endif %}{% if section.settings.style == 'with-background' %} section--plain{% endif %}">
+  <div class="page-width{% if section.settings.narrow %} page-width--narrow{% endif %} relative">
+    {%- if section.settings.style == 'with-border' -%}
+      {%- render 'section-heading', section: section -%}
+    {%- endif -%}
+
+    {%- if section.blocks.size > 0 -%}
+      {%- liquid
+        assign with_gradient = false
+        if section.settings.gradient_highlight != blank and section.settings.gradient_highlight != 'rgba(0,0,0,0)'
+          assign with_gradient = true
+        endif
+
+        assign contact = section.blocks | where: "type", "contact" | first
+      -%}
+      <div class="faqs {{ section.settings.style }} flex flex-col lg:flex-row relative z-1">
+        <div class="grow grid gap-8 md:gap-12">
+          {%- if section.settings.style == 'with-background' -%}
+            {%- if section.settings.heading != blank or section.settings.description != blank or section.settings.button_label != blank -%}
+              <div class="grid gap-4 {{ section.settings.heading_alignment }}">
+                {%- if section.settings.heading != blank or section.settings.description != blank -%}
+                  <div class="title-wrapper leading-none grid gap-4 {{ section.settings.heading_alignment }}">
+                    {%- if section.settings.heading != blank -%}
+                      <{{ section.settings.heading_tag }} class="heading {{ section.settings.heading_size }}">
+                        {%- if section.settings.highlighted_text == 'none' -%}
+                          <split-words class="split-words block" data-animate="fade-up-large">{{ section.settings.heading }}</split-words>
+                        {%- else -%}
+                          {%- render 'highlighted-text', content: section.settings.heading, style: section.settings.highlighted_text, scribble: section.settings.highlighted_scribble, gradient: with_gradient -%}
+                        {%- endif -%}
+                      </{{ section.settings.heading_tag }}>
+                    {%- endif -%}
+                    
+                    {%- if section.settings.description != blank -%}
+                      <div class="page-width--narrow rte leading-normal text-sm xl:text-base">
+                        {{- section.settings.description -}}
+                      </div>
+                    {%- endif -%}
+                  </div>
+                {%- endif -%}
+
+                {%- if section.settings.button_label != blank -%}
+                  <p>
+                    {%- render 'button',
+                      style: 'secondary',
+                      label: section.settings.button_label,
+                      link: section.settings.button_link,
+                      external: section.settings.button_external,
+                      show_icon: section.settings.button_icon
+                    -%}
+                  </p>
+                {%- endif -%}
+              </div>
+            {%- endif -%}
+          {%- endif -%}
+          <div class="faq">
+            {%- for block in section.blocks -%}
+              {%- case block.type -%}
+                {%- when 'rich-text' -%}
+                  <div class="accordion accordion--text" {{ block.shopify_attributes }}>
+                    <div class="grid gap-2d5">
+                      <p class="heading lg:text-3xl text-2xl leading-none tracking-tight">
+                        {%- render 'highlighted-text', content: block.settings.heading, style: block.settings.highlighted_text, scribble: block.settings.highlighted_scribble, gradient: with_gradient -%}
+                      </p>
+                      <div class="text-opacity text-base rte">
+                        {{- block.settings.text -}}
+                      </div>
+                    </div>
+                  </div>
+    
+                {%- when 'question' -%}
+                  <div class="accordion">
+                    <details class="details" is="accordion-details" {{ block.shopify_attributes }}>
+                      <summary class="details__summary flex items-center justify-between gap-2 cursor-pointer">
+                        <span class="text-base lg:text-lg xl:text-xl font-medium leading-tight">
+                          {%- render 'highlighted-text', content: block.settings.title, style: block.settings.highlighted_text, scribble: block.settings.highlighted_scribble, gradient: with_gradient -%}
+                        </span>
+                        {%- render 'icon', icon: 'plus-2', size: 'xs', class: 'shrink-0' -%}
+                      </summary>
+                      <div class="details__content text-base rte">
+                        {{- block.settings.text -}}
+                      </div>
+                    </details>
+                  </div>
+              {%- endcase -%}
+            {%- endfor -%}
+          </div>
+        </div>
+      </div>
+    {%- endif -%}
+  </div>
+</div>
+
+{%- assign question_blocks = section.blocks | where: 'type', 'question' -%}
+{%- if question_blocks.size > 0 -%}
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      "mainEntity": [
+        {%- for block in question_blocks -%}
+          {
+            "@type": "Question",
+            "name": {{ block.settings.title | json }},
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": {{ block.settings.text | json }}
+            }
+          }{% unless forloop.last %},{% endunless %}
+        {% endfor -%}
+      ]
+    }
+  </script>
+{%- endif -%}
+
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "t:sections.faq.name",
+  "settings": [
+    { "type": "select", "id": "style", "label": "t:sections.faq.settings.style.label", "options": [ { "value": "with-border", "label": "t:sections.faq.settings.style.options__1.label" }, { "value": "with-background", "label": "t:sections.faq.settings.style.options__2.label" } ], "default": "with-border" },
+    { "type": "header", "content": "t:sections.global.settings.header__heading.content" },
+    { "type": "inline_richtext", "id": "heading", "label": "t:sections.global.settings.heading.label", "default": "FAQs" },
+    { "type": "select", "id": "heading_size", "options": [ { "value": "title-sm", "label": "t:sections.global.settings.heading_size.options__1.label" }, { "value": "title-md", "label": "t:sections.global.settings.heading_size.options__2.label" }, { "value": "title-lg tracking-heading", "label": "t:sections.global.settings.heading_size.options__3.label" }, { "value": "title-xl tracking-heading", "label": "t:sections.global.settings.heading_size.options__4.label" } ], "default": "title-md", "label": "t:sections.global.settings.heading_size.label" },
+    { "type": "select", "id": "heading_alignment", "label": "t:sections.global.settings.heading_alignment.label", "options": [ { "value": "text-left md:items-end md:flex-row", "label": "t:sections.global.settings.heading_alignment.options__1.label" }, { "value": "text-center md:items-center", "label": "t:sections.global.settings.heading_alignment.options__2.label" }, { "value": "text-right md:items-end md:flex-row-reverse", "label": "t:sections.global.settings.heading_alignment.options__3.label" } ], "default": "text-left md:items-end md:flex-row" },
+    { "type": "select", "id": "heading_tag", "options": [ { "value": "h1", "label": "H1" }, { "value": "h2", "label": "H2" }, { "value": "h3", "label": "H3" }, { "value": "h4", "label": "H4" }, { "value": "h5", "label": "H5" }, { "value": "h6", "label": "H6" }, { "value": "div", "label": "DIV" }, { "value": "span", "label": "SPAN" }, { "value": "p", "label": "P" } ], "default": "h2", "label": "Heading tag" },
+    { "type": "text", "id": "subheading", "label": "Subheading" },
+    { "type": "richtext", "id": "description", "label": "Description" },
+    { "type": "text", "id": "button_label", "label": "Button label" },
+    { "type": "url", "id": "button_link", "label": "Button link" },
+    { "type": "checkbox", "id": "button_external", "label": "Open in new tab", "default": false },
+    { "type": "checkbox", "id": "button_icon", "label": "Show icon", "default": true },
+    { "type": "select", "id": "highlighted_text", "options": [ { "value": "none", "label": "None" }, { "value": "text", "label": "Text" }, { "value": "full_text", "label": "Full text" }, { "value": "half_text", "label": "Half text" }, { "value": "underline", "label": "Underline" }, { "value": "stencil", "label": "Stencil" }, { "value": "scribble", "label": "Scribble" } ], "default": "none", "label": "Highlighted text" },
+    { "type": "text", "id": "highlighted_text_font", "label": "Custom font", "default": "Satisfy" },
+    { "type": "select", "id": "highlighted_scribble", "options": [ { "value": "circle", "label": "Circle" }, { "value": "basic-underline", "label": "Basic underline" }, { "value": "sketch-underline", "label": "Sketch underline" }, { "value": "squiggle-underline", "label": "Squiggle underline" }, { "value": "squiggle-underline-2", "label": "Squiggle underline 2" } ], "default": "circle", "label": "Scribble style" },
+    { "type": "color", "id": "color_text", "label": "Text color" },
+    { "type": "color", "id": "color_background", "label": "Background color" },
+    { "type": "color_background", "id": "gradient_background", "label": "Background gradient" },
+    { "type": "color", "id": "color_highlight", "label": "Highlight color" },
+    { "type": "color_background", "id": "gradient_highlight", "label": "Highlight gradient" },
+    { "type": "color", "id": "color_button_text", "label": "Button text color" },
+    { "type": "color", "id": "color_button_background", "label": "Button background color" },
+    { "type": "color_background", "id": "color_button_gradient", "label": "Button gradient" },
+    { "type": "color", "id": "color_overlay", "label": "Overlay color", "default": "#ffffff" },
+    { "type": "range", "id": "overlay_opacity", "min": 0, "max": 100, "step": 1, "unit": "%", "label": "Overlay opacity", "default": 4 },
+    { "type": "range", "id": "padding_top", "min": 0, "max": 120, "step": 4, "unit": "px", "label": "Padding top", "default": 72 },
+    { "type": "range", "id": "padding_bottom", "min": 0, "max": 120, "step": 4, "unit": "px", "label": "Padding bottom", "default": 72 },
+    { "type": "checkbox", "id": "divider", "label": "Show divider", "default": false },
+    { "type": "checkbox", "id": "narrow", "label": "Narrow width", "default": true },
+    { "type": "checkbox", "id": "rounded", "label": "Rounded corners", "default": false }
+  ],
+  "blocks": [
+    { "type": "rich-text", "name": "Rich text", "settings": [ { "type": "inline_richtext", "id": "heading", "label": "Heading", "default": "Rich text" }, { "type": "richtext", "id": "text", "label": "Text", "default": "<p>Extra descriptive text here.</p>" } ] },
+    { "type": "question", "name": "Question", "settings": [ { "type": "inline_richtext", "id": "title", "label": "Question", "default": "Frequently asked question" }, { "type": "richtext", "id": "text", "label": "Answer", "default": "<p>Use this text to answer questions.</p>" } ] },
+    { "type": "contact", "name": "Contact", "settings": [ { "type": "inline_richtext", "id": "heading", "label": "Heading", "default": "Didn’t find your answer?" }, { "type": "richtext", "id": "text", "label": "Text", "default": "<p>Don't hesitate to contact us</p>" }, { "type": "checkbox", "id": "show_phone", "label": "Show phone" }, { "type": "image_picker", "id": "avatar", "label": "Avatar" }, { "type": "range", "id": "avatar_height", "min": 20, "max": 100, "step": 1, "unit": "px", "label": "Avatar height", "default": 60 } ] }
+  ],
+  "presets": [ { "name": "FAQ preset", "blocks": [ { "type": "question" }, { "type": "question" }, { "type": "question" } ] } ],
+  "disabled_on": { "groups": ["footer", "header", "custom.overlay"] }
+}
+{% endschema %}

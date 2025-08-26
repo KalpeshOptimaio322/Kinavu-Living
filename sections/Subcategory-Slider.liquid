@@ -1,0 +1,197 @@
+{% if section.blocks.size > 0 %}
+<div class="collection-slider-wrapper">
+  <h2 class="slider-heading {{ section.settings.heading_alignment }}">{{ section.settings.heading }}</h2>
+  <div class="collection-slider">
+    {% for block in section.blocks %}
+      {% assign link_url = block.settings.custom_link %}
+      {% assign label = block.settings.custom_label %}
+      <div class="collection-slide {{ section.settings.block_alignment }}">
+        <a href="{{ link_url }}">
+          <div class="icon-circle">
+            {% if block.settings.icon %}
+              <img src="{{ block.settings.icon | img_url: '100x100' }}" alt="{{ label }}">
+            {% endif %}
+          </div>
+          <p class="slide-label">
+            {{ label }} 
+          </p>
+        </a>
+      </div>
+    {% endfor %}
+  </div>
+</div>
+{% endif %}
+
+<style>
+.collection-slider-wrapper {
+  padding: 40px 20px;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.slider-heading {
+  font-size: 24px;
+  font-weight: 700;
+  text-align: {{ section.settings.heading_alignment }};
+  margin-bottom: 24px;
+  color: #222;
+}
+
+.collection-slider {
+  display: flex;
+  gap: 24px;
+  padding-bottom: 10px;
+}
+
+.collection-slide {
+  flex-shrink: 0;
+  background-color: #dcd9d9;
+  padding: 8px 15px;
+  border-radius: 9999px;
+  display: flex;
+  align-items: center;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+  transition: box-shadow 0.3s ease, background-color 0.3s ease;
+  min-width: max-content;
+}
+
+.collection-slide:hover {
+  background-color: #e0e0e0;
+  box-shadow: 0 6px 12px rgba(0, 0, 0, 0.1);
+}
+
+.collection-slide a {
+  display: flex;
+  align-items: center;
+  text-decoration: none;
+}
+
+.icon-circle {
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  overflow: hidden;
+  margin-right: 14px;
+  background-color: #ddd;
+}
+
+.icon-circle img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.slide-label {
+  font-size: 17px;
+  font-weight: 600;
+  color: #111;
+  margin: 0;
+}
+
+/* Mobile Scroll Enhancements */
+.collection-slider-wrapper::-webkit-scrollbar {
+  display: none; /* hide scrollbar */
+}
+
+  /* Mobile Responsive Adjustments */
+@media (max-width: 768px) {
+
+  .slider-heading {
+    font-size: 20px;
+    margin-bottom: 20px;
+  }
+
+  .collection-slider {
+    gap: 16px;
+  }
+
+  .collection-slide {
+    padding: 8px 14px;
+  }
+
+  .icon-circle {
+    width: 32px;
+    height: 32px;
+    margin-right: 10px;
+  }
+
+  .slide-label {
+    font-size: 15px;
+  }
+}
+</style>
+
+{% schema %}
+{
+  "name": "Subcategory-slider",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Slider Heading",
+      "default": "Shop by Category"
+    },
+    {
+      "type": "select",
+      "id": "heading_alignment",
+      "label": "Heading Alignment",
+      "default": "center",
+      "options": [
+        { "value": "left", "label": "Left" },
+        { "value": "center", "label": "Center" }
+      ]
+    },
+    {
+      "type": "select",
+      "id": "block_alignment",
+      "label": "Block Alignment",
+      "default": "center",
+      "options": [
+        { "value": "left", "label": "Left" },
+        { "value": "center", "label": "Center" }
+      ]
+    }
+  ],
+  "blocks": [
+    {
+      "type": "collection",
+      "name": "Collection",
+      "settings": [
+        {
+          "type": "text",
+          "id": "custom_label",
+          "label": "Custom Label"
+        },
+        {
+          "type": "url",
+          "id": "custom_link",
+          "label": "Custom Link"
+        },
+        {
+          "type": "image_picker",
+          "id": "icon",
+          "label": "Icon Image"
+        }
+      ]
+    }
+  ],
+  "max_blocks": 12,
+  "presets": [
+    {
+      "name": "Subcategory-slider",
+      "category": "Custom",
+      "settings": {
+        "heading_alignment": "left",
+        "block_alignment": "left"
+      },
+      "blocks": [
+        { "type": "collection" },
+        { "type": "collection" },
+        { "type": "collection" },
+        { "type": "collection" }
+      ]
+    }
+  ]
+}
+{% endschema %}

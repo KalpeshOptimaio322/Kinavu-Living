@@ -1,0 +1,265 @@
+{% comment %}
+  Section: Sleep — PNG Blocks (Carousel • GSAP) — Autoplay + Loop
+{% endcomment %}
+
+<section id="sleep-carousel-gsap-{{ section.id }}"
+  class="sleep-carousel-gsap sleep-carousel-gsap-{{ section.id }}"
+  style="
+    --bg1: {{ section.settings.grad_from }};
+    --bg2: {{ section.settings.grad_to }};
+    --ink: {{ section.settings.text_color }};
+    --muted: {{ section.settings.text_muted }};
+    --line: {{ section.settings.line_color }};
+    --card-w: {{ section.settings.max_width }}px;
+  "
+>
+  <div class="sleep-card">
+    <header class="sleep-head">
+      <h1 class="sleep-title">{{ section.settings.title }}</h1>
+      <p class="sleep-sub">
+        {{ section.settings.sub_l1 }}<br/>
+        {{ section.settings.sub_l2 }}
+      </p>
+    </header>
+
+    <div class="scroller" data-role="scroller">
+      <div class="viewport" data-role="viewport">
+        <div class="track" data-role="track">
+          {% assign total = section.blocks.size %}
+          {% for block in section.blocks %}
+          <div class="slide" data-role="slide" {{ block.shopify_attributes }}>
+            <div class="sleep-thread">
+              <svg class="thread-svg" viewBox="0 0 1200 80" preserveAspectRatio="xMidYMid meet">
+                <path class="thread-path main" fill="none" stroke="currentColor" stroke-width="1.5" vector-effect="non-scaling-stroke"/>
+                <path class="thread-path second" fill="none" stroke="currentColor" stroke-width="1.5" vector-effect="non-scaling-stroke"/>
+              </svg>
+              <div class="thread-icon">
+                {% if block.settings.icon_png != blank %}
+                  <img src="{{ block.settings.icon_png | image_url: width: 120 }}" alt="Icon" loading="lazy" />
+                {% endif %}
+              </div>
+            </div>
+            <p class="sleep-foot">{{ block.settings.foot_text }}</p>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <style>
+
+
+  /* Hide this section on tablet + desktop */
+  @media (min-width: 769px) {
+    .sleep-carousel-gsap-{{ section.id }} {
+      display: none !important;
+    }
+  }
+
+  /* Show only on mobile */
+  @media (max-width: 768px) {
+    .sleep-carousel-gsap-{{ section.id }} {
+      display: block !important;
+    }
+  }
+
+
+
+
+    .sleep-carousel-gsap-{{ section.id }}{
+      background:
+      radial-gradient(circle at 50% 50%, rgba(150,108,190,0.41) 0%, rgba(150,108,190,0) 100%),
+      linear-gradient(180deg, #D6AC99 1%, #E4C895 29%, #DFBDB2 54%, #CA826E 96%);
+      color: var(--ink);
+      padding: clamp(24px, 6vw, 72px) 16px;
+      text-align: center;
+      /* removed min-height: 100vh; */
+      overflow: hidden;
+    }
+    .sleep-card{ width: min(var(--card-w), 92vw); margin: 0 auto; height: 100%; display:flex; flex-direction:column; justify-content:center; }
+    .sleep-title{ font-weight:700; font-size:clamp(28px,5vw,40px); line-height:1.1; margin:0 0 8px; color: #fff; }
+    .sleep-sub{ margin:0 auto 24px; max-width:52ch; font-size:clamp(14px,2.4vw,18px); line-height:1.6; color:var(--muted) }
+    .viewport{ overflow:hidden; border-radius:20px; }
+    .track{ display:flex; width:100%; }
+    .slide{ flex: 0 0 100%; padding: clamp(16px, 4vw, 28px) 0; }
+    .sleep-thread{ position:relative; margin-bottom: clamp(25px, 2.4vw, 18px); color:var(--line); }
+    .thread-svg{ width:100%; height:auto; display:block; opacity:.9; }
+    .thread-icon{
+      position:absolute; left:50%; top:50%; transform:translate(-50%,-50%);
+      width: clamp(48px, 8vw, 80px); height: clamp(48px, 8vw, 80px);
+      background: color-mix(in oklab, var(--bg1) 40%, transparent);
+      border-radius: 999px; display:grid; place-items:center;
+      box-shadow: 0 2px 12px rgba(0,0,0,.08), inset 0 0 0 1px color-mix(in oklab, var(--line) 25%, transparent);
+      overflow:hidden;
+    }
+    .thread-icon img{ width:100%; height:100%; object-fit:contain; display:block; }
+    .sleep-foot{ margin:0; font-size:clamp(15px, 2.8vw, 18px); font-weight:600; color:var(--ink) }
+  </style>
+
+  <script>
+    // --- your script unchanged ---
+    (() => {
+      const root = document.getElementById('sleep-carousel-gsap-{{ section.id }}');
+      if (!root) return;
+
+      function loadScript(src) {
+        return new Promise((res, rej) => {
+          const s = document.createElement('script');
+          s.src = src;
+          s.onload = res;
+          s.onerror = rej;
+          document.head.appendChild(s);
+        });
+      }
+
+      const needGSAP = (typeof window.gsap === 'undefined');
+      const needST   = (typeof window.ScrollTrigger === 'undefined');
+
+      const gsapURL = "https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js";
+      const stURL   = "https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js";
+
+      (async function ensureGSAP() {
+        try {
+          if (needGSAP) await loadScript(gsapURL);
+          if (needST) await loadScript(stURL);
+          initCarousel();
+        } catch(e) {
+          console.error("GSAP load failed", e);
+        }
+      })();
+
+      function initCarousel() {
+        gsap.registerPlugin(ScrollTrigger);
+
+        const track  = root.querySelector('[data-role="track"]');
+        const slides = Array.from(root.querySelectorAll('[data-role="slide"]'));
+        const totalSlides = slides.length;
+        let currentIndex = 0;
+
+        // --- WAVE animation per slide ---
+        slides.forEach(slide => {
+          const paths = slide.querySelectorAll('.thread-path');
+          const width = 1200, segments = 6;
+          const baseY1 = 40, baseY2 = 50;
+          const idleAmp = 6, bigAmp = 20;
+          let currentAmp = idleAmp, phase = 0;
+
+          function makeWave(baseY, amp, phase) {
+            const step = width / segments;
+            let d = `M0,${baseY}`;
+            for (let i = 0; i < segments; i++) {
+              const cp1x = step * i + step / 3;
+              const cp2x = step * i + 2 * step / 3;
+              const endX = step * (i + 1);
+              const s1 = Math.sin((i * 0.5 + phase) * Math.PI * 2);
+              const s2 = Math.sin((i * 0.5 + 0.25 + phase) * Math.PI * 2);
+              const s3 = Math.sin((i * 0.5 + 0.5 + phase) * Math.PI * 2);
+              const cp1y = baseY + s1 * amp;
+              const cp2y = baseY + s2 * amp;
+              const endY = baseY + s3 * amp;
+              d += ` C${cp1x},${cp1y} ${cp2x},${cp2y} ${endX},${endY}`;
+            }
+            return d;
+          }
+
+          gsap.ticker.add(() => {
+            phase += 0.005;
+            if (paths[0]) paths[0].setAttribute('d', makeWave(baseY1, currentAmp, phase));
+            if (paths[1]) paths[1].setAttribute('d', makeWave(baseY2, currentAmp, phase + 0.2));
+          });
+
+          slide.makeBiggerWaves = () =>
+            gsap.to({}, {
+              duration: 0.4,
+              onUpdate: () => { currentAmp = bigAmp; },
+              onComplete: () => gsap.to({}, { duration: 0.6, onUpdate: () => { currentAmp = idleAmp; } })
+            });
+        });
+
+        // --- ScrollTrigger setup (no white gap) ---
+        ScrollTrigger.create({
+          trigger: root,
+          pin: true,
+          start: "top top",
+          end: () => "+=" + (track.offsetWidth - root.offsetWidth),
+          snap: {
+            snapTo: (progress) => {
+              const snapIndex = Math.round(progress * (totalSlides - 1));
+              return snapIndex / (totalSlides - 1);
+            },
+            duration: 0.01,
+            inertia: false
+          },
+          onUpdate: (self) => {
+            const newIndex = Math.round(self.progress * (totalSlides - 1));
+            if (newIndex !== currentIndex) {
+              goToSlide(newIndex);
+            }
+          }
+        });
+
+        // --- Autoplay loop ---
+        function goToSlide(index) {
+          currentIndex = index;
+          gsap.to(track, {
+            xPercent: -100 * currentIndex,
+            duration: 0.6,
+            ease: "power1.inOut",
+            onComplete: () => {
+              if (slides[currentIndex] && slides[currentIndex].makeBiggerWaves) {
+                slides[currentIndex].makeBiggerWaves();
+              }
+            }
+          });
+        }
+
+        function autoPlay() {
+          setInterval(() => {
+            let next = (currentIndex + 1) % totalSlides;
+            goToSlide(next);
+          }, 3000); // autoplay every 3s
+        }
+
+        autoPlay();
+      }
+    })();
+  </script>
+</section>
+
+{% schema %}
+{
+  "name": "Sleep — PNG Blocks",
+  "settings": [
+    { "type": "text", "id": "title", "label": "Title", "default": "Sleep" },
+    { "type": "text", "id": "sub_l1", "label": "Sub line 1", "default": "Sleep is when the body Rejuvenates." },
+    { "type": "text", "id": "sub_l2", "label": "Sub line 2", "default": "It is when the body completes:" },
+    { "type": "color", "id": "text_color", "label": "Title color", "default": "#FFFFFF" },
+    { "type": "color", "id": "text_muted", "label": "Sub text color", "default": "rgba(255,255,255,0.92)" },
+    { "type": "color", "id": "line_color", "label": "Thread/Icon color", "default": "rgba(255,255,255,0.85)" },
+    { "type": "color", "id": "grad_from", "label": "Background from", "default": "#B99079" },
+    { "type": "color", "id": "grad_to", "label": "Background to", "default": "#9EB9B5" },
+    { "type": "range", "id": "max_width", "label": "Max width (px)", "min": 480, "max": 1480, "step": 10, "default": 960 }
+  ],
+  "blocks": [
+    {
+      "type": "png_block",
+      "name": "PNG Block",
+      "settings": [
+        { "type": "image_picker", "id": "icon_png", "label": "Upload PNG Icon" },
+        { "type": "text", "id": "foot_text", "label": "Text below Icon", "default": "Memory Consolidation" }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Sleep — PNG Blocks (Mobile Touch Only)",
+      "blocks": [
+        { "type": "png_block", "settings": { "foot_text": "Memory Consolidation" } },
+        { "type": "png_block", "settings": { "foot_text": "Hormone Regulation" } },
+        { "type": "png_block", "settings": { "foot_text": "Cellular Repair" } }
+      ]
+    }
+  ]
+}
+{% endschema %}
